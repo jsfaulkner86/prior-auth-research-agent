@@ -35,7 +35,7 @@ with a full append-only audit trail on every decision.
 
 ## The Real Problem
 
-I spent 14 years architecting clinical workflows across 12 enterprise Epic health systems. Prior auth was broken at every single one of them.
+I spent 14 years architecting clinical workflows across enterprise Epic health systems. Prior auth was broken at every single one of them.
 
 The workflow looked the same everywhere:
 
@@ -265,6 +265,6 @@ If you're a health system, payer, or women's health tech company trying to autom
 
 *Part of The Faulkner Group's healthcare agentic AI portfolio → [github.com/jsfaulkner86](https://github.com/jsfaulkner86)*
 
-*Built from 14 years and 12 Epic enterprise health system deployments.*
+*Built from 14 years of Epic enterprise health system work.*
 
 </div>
