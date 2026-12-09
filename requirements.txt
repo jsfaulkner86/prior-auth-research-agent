@@ -1,5 +1,5 @@
 # Core Agent Framework
-crewai>=0.105.0,<0.110.0
+crewai>=0.203.2,<0.204.0
 crewai-tools>=0.76.0,<0.77.0
 
 # LLM
