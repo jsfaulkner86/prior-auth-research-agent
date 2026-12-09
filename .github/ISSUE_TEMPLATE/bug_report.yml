@@ -1,0 +1,29 @@
+name: Bug report
+description: The agent produced a wrong or unsupported prior-auth finding, crashed, or the demo failed.
+labels: [bug]
+body:
+  - type: textarea
+    id: sample
+    attributes:
+      label: Synthetic case (payer, service, codes) that shows the problem
+      description: Synthetic data only.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+  - type: checkboxes
+    id: no-phi
+    attributes:
+      label: Data check
+      options:
+        - label: This issue contains no real patient data, credentials or production endpoints.
+          required: true

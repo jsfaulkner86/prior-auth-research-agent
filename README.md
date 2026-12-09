@@ -21,6 +21,7 @@ with a full append-only audit trail on every decision.
 [![HIPAA](https://img.shields.io/badge/HIPAA-Compliant%20Design-6E93B0?style=flat-square)]()
 [![Epic](https://img.shields.io/badge/Epic-FHIR%20R4%20Integration%20Path-C8102E?style=flat-square)]()
 [![License](https://img.shields.io/badge/License-MIT-gray?style=flat-square)](LICENSE)
+[![CI](https://github.com/jsfaulkner86/prior-auth-research-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/jsfaulkner86/prior-auth-research-agent/actions/workflows/ci.yml)
 
 <br />
 
@@ -69,50 +70,17 @@ This agent replaces that loop.
 
 ## System Architecture
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│                     Auth Request Input                          │
-│          patient context · CPT code · diagnosis · payer          │
-└──────────────────────────────┬─────────────────────────────────┘
-                              │
-                              ▼
-┌────────────────────────────────────────────────────────────────┐
-│              CrewAI Sequential Agent Pipeline                    │
-│                                                                  │
-│  ┌─────────────────────────┐                                    │
-│  │  Policy Retriever Agent          │                            │
-│  │  RAG over payer LCD/NCD docs     │                            │
-│  │  vector search · rerank · compress│                            │
-│  └────────────┬────────────┘                                    │
-│               │ criteria list                                      │
-│               ▼                                                   │
-│  ┌─────────────────────────┐                                    │
-│  │  Criteria Matcher Agent          │                            │
-│  │  clinical notes vs. policy       │                            │
-│  │  met/not-met checklist + gaps    │                            │
-│  └────────────┬────────────┘                                    │
-│               │ match results + gaps                               │
-│               ▼                                                   │
-│  ┌─────────────────────────┐                                    │
-│  │  Decision Summarizer Agent       │                            │
-│  │  justification narrative draft   │                            │
-│  │  denial risk code flagging       │                            │
-│  │  Approve / Deny / Pend output    │                            │
-│  └────────────┬────────────┘                                    │
-│               │                                                   │
-│               ▼                                                   │
-│  ┌─────────────────────────┐                                    │
-│  │  Confidence Check                │                            │
-│  └─────┬──────────────┬──────┘                                    │
-│         │ high            │ low                                   │
-│         ▼                 ▼                                       │
-│  ✅ Auth Request Ready   🔁 Human Review Flagged                    │
-└────────────────────────────────────────────────────────────────┘
-          │ Append-only audit log on every agent transition
-          ▼
-┌────────────────────────────────────────────────────────────────┐
-│  PostgreSQL: prior_auth_audit_log (append-only)                  │
-└────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    IN["Auth request input<br/>patient context · CPT code · diagnosis · payer"] --> PR
+    subgraph CREW["CrewAI sequential agent pipeline"]
+        PR["Policy Retriever agent<br/>RAG over payer LCD/NCD docs<br/>vector search · rerank · compress"] -->|criteria list| CM
+        CM["Criteria Matcher agent<br/>clinical notes vs. policy<br/>met / not-met checklist + gaps"] -->|match results + gaps| DS
+        DS["Decision Summarizer agent<br/>justification narrative draft<br/>denial risk code flagging<br/>Approve / Deny / Pend"] --> CC{"Confidence check"}
+        CC -->|high| OK["✅ Auth request ready"]
+        CC -->|low| HR["🔁 Human review flagged"]
+    end
+    CREW -. "append-only audit event on every agent transition" .-> DB[("PostgreSQL<br/>prior_auth_audit_log (append-only)")]
 ```
 
 ---
@@ -276,6 +244,12 @@ VECTOR_STORE_PATH=./vector_store
 - [ ] Epic FHIR live patient context via [`ehr-mcp`](https://github.com/jsfaulkner86/ehr-mcp)
 - [ ] Peer-to-peer escalation workflow
 - [ ] LangSmith tracing for production observability
+
+---
+
+## Contributing and security
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Use synthetic data only. Report security problems privately as described in [SECURITY.md](SECURITY.md). Changes are recorded in the [CHANGELOG](CHANGELOG.md).
 
 ---
 
