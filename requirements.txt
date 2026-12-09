@@ -15,7 +15,7 @@ python-dotenv>=1.2.4,<2.0.0
 tiktoken>=0.14.0,<1.0.0
 
 # Demo UI
-streamlit>=1.32.0,<2.0.0
+streamlit>=1.68.0,<2.0.0
 
 # Audit trail storage (audit/logger.py)
 asyncpg>=0.29.0,<1.0.0
